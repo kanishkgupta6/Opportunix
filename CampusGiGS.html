@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusGiGS — Find Your Perfect Internship</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* ============ RESET & BASE ============ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --glass-bg: rgba(255,255,255,0.12);
+  --glass-border: rgba(255,255,255,0.18);
+  --glass-shadow: 0 8px 32px rgba(0,0,0,0.25);
+  --blur: blur(18px);
+  --accent: #6c63ff;
+  --accent2: #00d2ff;
+  --accent3: #ff6584;
+  --success: #00e676;
+  --warn: #ffab00;
+  --text: #fff;
+  --text-dim: rgba(255,255,255,0.7);
+  --radius: 20px;
+  --transition: .35s cubic-bezier(.4,0,.2,1);
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', sans-serif;
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+  background-attachment: fixed;
+}
+
+/* animated gradient orbs */
+.bg-orbs { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.bg-orbs span {
+  position: absolute; border-radius: 50%; filter: blur(100px); opacity: .45;
+  animation: orbFloat 18s ease-in-out infinite alternate;
+}
+.bg-orbs span:nth-child(1){ width:600px;height:600px;background:#6c63ff;top:-10%;left:-10%;animation-delay:0s;}
+.bg-orbs span:nth-child(2){ width:500px;height:500px;background:#00d2ff;bottom:-15%;right:-5%;animation-delay:-6s;}
+.bg-orbs span:nth-child(3){ width:400px;height:400px;background:#ff6584;top:40%;left:50%;animation-delay:-12s;}
+.bg-orbs span:nth-child(4){ width:350px;height:350px;background:#00e676;top:60%;left:20%;animation-delay:-3s;}
+@keyframes orbFloat {
+  0%  { transform: translate(0,0) scale(1); }
+  50% { transform: translate(60px,-80px) scale(1.15); }
+  100%{ transform: translate(-40px,50px) scale(.95); }
+}
+
+/* ============ GLASS UTILITY ============ */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-shadow);
+}
+
+/* ============ NAVBAR ============ */
+.navbar {
+  position: fixed; top: 0; left: 0; width: 100%; z-index: 1000;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 48px;
+  transition: var(--transition);
+}
+.navbar.scrolled { background: rgba(15,12,41,.85); backdrop-filter: blur(24px); box-shadow: 0 4px 30px rgba(0,0,0,.3); }
+.nav-logo { font-size: 1.6rem; font-weight: 800; background: linear-gradient(135deg,var(--accent),var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer; }
+.nav-links { display: flex; gap: 32px; list-style: none; }
+.nav-links a { color: var(--text-dim); text-decoration: none; font-weight: 500; font-size: .95rem; transition: var(--transition); position: relative; }
+.nav-links a::after { content:''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px; background: var(--accent); transition: var(--transition); }
+.nav-links a:hover, .nav-links a.active { color: #fff; }
+.nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+.nav-right { display: flex; gap: 12px; align-items: center; }
+
+/* ============ BUTTONS ============ */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 28px; border: none; border-radius: 50px;
+  font-family: inherit; font-weight: 600; font-size: .95rem;
+  cursor: pointer; transition: var(--transition);
+  position: relative; overflow: hidden;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; box-shadow: 0 4px 20px rgba(108,99,255,.4);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(108,99,255,.55); }
+.btn-outline {
+  background: transparent; color: #fff;
+  border: 1.5px solid var(--glass-border);
+}
+.btn-outline:hover { background: rgba(255,255,255,.1); }
+.btn-ghost { background: transparent; color: var(--accent2); }
+.btn-ghost:hover { background: rgba(0,210,255,.1); }
+.btn-small { padding: 8px 20px; font-size: .85rem; }
+.btn-icon { width: 42px; height: 42px; padding: 0; justify-content: center; border-radius: 50%; }
+.btn .ripple {
+  position: absolute; border-radius: 50%; background: rgba(255,255,255,.35);
+  transform: scale(0); animation: rippleAnim .6s linear;
+}
+@keyframes rippleAnim { to { transform: scale(4); opacity: 0; } }
+
+/* ============ HERO ============ */
+.hero {
+  min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+  padding: 120px 24px 80px; position: relative; z-index: 1;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 20px; border-radius: 50px; font-size: .85rem; font-weight: 500;
+  background: rgba(108,99,255,.2); border: 1px solid rgba(108,99,255,.3);
+  margin-bottom: 24px; animation: fadeUp .8s ease;
+}
+.hero-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{ opacity:1; } 50%{ opacity:.4; } }
+.hero h1 {
+  font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 900;
+  line-height: 1.1; margin-bottom: 20px;
+  animation: fadeUp .8s ease .1s both;
+}
+.hero h1 .gradient { background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.hero p { font-size: 1.15rem; color: var(--text-dim); max-width: 600px; margin-bottom: 40px; animation: fadeUp .8s ease .2s both; }
+@keyframes fadeUp { from { opacity:0; transform: translateY(30px); } to { opacity:1; transform: translateY(0); } }
+
+/* search bar */
+.search-bar {
+  display: flex; align-items: center; gap: 0;
+  width: 100%; max-width: 700px; padding: 6px;
+  animation: fadeUp .8s ease .3s both;
+}
+.search-bar input {
+  flex: 1; background: transparent; border: none; outline: none;
+  padding: 14px 20px; color: #fff; font-family: inherit; font-size: 1rem;
+}
+.search-bar input::placeholder { color: rgba(255,255,255,.5); }
+.search-bar select {
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12);
+  color: #fff; padding: 10px 16px; border-radius: 12px; font-family: inherit;
+  outline: none; cursor: pointer; margin-right: 8px;
+}
+.search-bar select option { background: #302b63; }
+
+/* stats */
+.hero-stats {
+  display: flex; gap: 48px; margin-top: 56px;
+  animation: fadeUp .8s ease .4s both;
+}
+.hero-stats .stat { text-align: center; }
+.hero-stats .stat-num { font-size: 2rem; font-weight: 800; }
+.hero-stats .stat-num.count-up { display: inline-block; }
+.hero-stats .stat-label { font-size: .85rem; color: var(--text-dim); margin-top: 4px; }
+
+/* ============ SECTIONS ============ */
+section { position: relative; z-index: 1; padding: 100px 48px; }
+.section-header { text-align: center; margin-bottom: 56px; }
+.section-header h2 { font-size: 2.4rem; font-weight: 800; margin-bottom: 12px; }
+.section-header p { color: var(--text-dim); font-size: 1.05rem; max-width: 550px; margin: 0 auto; }
+
+/* ============ CATEGORIES ============ */
+.categories-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr));
+  gap: 20px; max-width: 1100px; margin: 0 auto;
+}
+.category-card {
+  padding: 32px 20px; text-align: center; cursor: pointer;
+  transition: var(--transition); position: relative; overflow: hidden;
+}
+.category-card::before {
+  content:''; position: absolute; inset: 0; border-radius: var(--radius);
+  background: linear-gradient(135deg, transparent, rgba(108,99,255,.15));
+  opacity: 0; transition: var(--transition);
+}
+.category-card:hover { transform: translateY(-6px); }
+.category-card:hover::before { opacity: 1; }
+.category-card.active { border-color: var(--accent); box-shadow: 0 0 30px rgba(108,99,255,.25); }
+.category-card .icon { font-size: 2.2rem; margin-bottom: 14px; }
+.category-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+.category-card .count { font-size: .8rem; color: var(--text-dim); }
+
+/* ============ JOB CARDS ============ */
+.jobs-controls {
+  display: flex; justify-content: space-between; align-items: center;
+  max-width: 1100px; margin: 0 auto 32px; flex-wrap: wrap; gap: 16px;
+}
+.filter-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+.pill {
+  padding: 8px 20px; border-radius: 50px; font-size: .85rem; font-weight: 500;
+  cursor: pointer; transition: var(--transition);
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+  color: var(--text-dim);
+}
+.pill:hover, .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.view-toggle { display: flex; gap: 6px; }
+
+.jobs-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(340px,1fr));
+  gap: 24px; max-width: 1100px; margin: 0 auto;
+}
+.jobs-grid.list-view { grid-template-columns: 1fr; }
+
+.job-card {
+  padding: 28px; cursor: pointer; transition: var(--transition);
+  position: relative; overflow: hidden;
+}
+.job-card:hover { transform: translateY(-4px); border-color: rgba(108,99,255,.4); }
+.job-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+.job-card-logo {
+  width: 52px; height: 52px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem; font-weight: 700;
+}
+.job-card-bookmark { background: none; border: none; color: var(--text-dim); font-size: 1.2rem; cursor: pointer; transition: var(--transition); }
+.job-card-bookmark:hover, .job-card-bookmark.saved { color: var(--warn); }
+.job-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+.job-card .company { color: var(--accent2); font-size: .9rem; font-weight: 500; margin-bottom: 12px; }
+.job-card .meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: .82rem; color: var(--text-dim); margin-bottom: 16px; }
+.job-card .meta span { display: flex; align-items: center; gap: 5px; }
+.job-card .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.tag {
+  padding: 4px 12px; border-radius: 50px; font-size: .75rem; font-weight: 500;
+  background: rgba(108,99,255,.15); color: var(--accent); border: 1px solid rgba(108,99,255,.2);
+}
+.tag.remote { background: rgba(0,230,118,.12); color: var(--success); border-color: rgba(0,230,118,.2); }
+.tag.urgent { background: rgba(255,101,132,.12); color: var(--accent3); border-color: rgba(255,101,132,.2); }
+.job-card-footer { display: flex; justify-content: space-between; align-items: center; }
+.salary { font-size: 1.05rem; font-weight: 700; color: var(--success); }
+
+/* ============ HOW IT WORKS ============ */
+.steps {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr));
+  gap: 32px; max-width: 1000px; margin: 0 auto;
+}
+.step {
+  text-align: center; padding: 40px 24px;
+  position: relative;
+}
+.step-num {
+  width: 56px; height: 56px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem; font-weight: 800; margin: 0 auto 20px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+}
+.step h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 10px; }
+.step p { color: var(--text-dim); font-size: .9rem; line-height: 1.6; }
+
+/* ============ COMPANIES ============ */
+.companies-marquee { overflow: hidden; padding: 20px 0; max-width: 1100px; margin: 0 auto; }
+.marquee-track {
+  display: flex; gap: 32px; width: max-content;
+  animation: marqueeScroll 30s linear infinite;
+}
+.marquee-track:hover { animation-play-state: paused; }
+@keyframes marqueeScroll { to { transform: translateX(-50%); } }
+.company-logo-card {
+  flex-shrink: 0; width: 180px; padding: 28px; text-align: center;
+  cursor: pointer; transition: var(--transition);
+}
+.company-logo-card:hover { transform: scale(1.05); border-color: var(--accent); }
+.company-logo-card .clogo { font-size: 2rem; margin-bottom: 10px; }
+.company-logo-card h4 { font-size: .9rem; font-weight: 600; }
+.company-logo-card p { font-size: .75rem; color: var(--text-dim); }
+
+/* ============ TESTIMONIALS ============ */
+.testimonials-slider { max-width: 800px; margin: 0 auto; position: relative; }
+.testimonial {
+  display: none; padding: 48px; text-align: center;
+}
+.testimonial.active { display: block; animation: fadeIn .5s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.testimonial .avatar {
+  width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem; background: linear-gradient(135deg,var(--accent),var(--accent2));
+}
+.testimonial .quote { font-size: 1.1rem; line-height: 1.7; color: var(--text-dim); margin-bottom: 20px; font-style: italic; }
+.testimonial .name { font-weight: 700; font-size: 1rem; }
+.testimonial .role { color: var(--text-dim); font-size: .85rem; }
+.slider-dots { display: flex; justify-content: center; gap: 10px; margin-top: 24px; }
+.slider-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: rgba(255,255,255,.2); cursor: pointer; transition: var(--transition);
+  border: none;
+}
+.slider-dot.active { background: var(--accent); width: 28px; border-radius: 5px; }
+
+/* ============ DASHBOARD PREVIEW ============ */
+.dashboard-preview { max-width: 1100px; margin: 0 auto; }
+.dash-tabs { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+.dash-tab {
+  padding: 10px 24px; border-radius: 12px; font-size: .9rem; font-weight: 500;
+  cursor: pointer; transition: var(--transition);
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); color: var(--text-dim);
+}
+.dash-tab:hover, .dash-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.dash-content { min-height: 400px; }
+.dash-panel { display: none; animation: fadeIn .4s ease; }
+.dash-panel.active { display: block; }
+
+/* mini stat cards */
+.mini-stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 16px; margin-bottom: 28px; }
+.mini-stat {
+  padding: 24px; border-radius: 16px;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08);
+}
+.mini-stat .label { font-size: .8rem; color: var(--text-dim); margin-bottom: 6px; }
+.mini-stat .value { font-size: 1.6rem; font-weight: 800; }
+.mini-stat .change { font-size: .78rem; margin-top: 4px; }
+.mini-stat .change.up { color: var(--success); }
+.mini-stat .change.down { color: var(--accent3); }
+
+/* table */
+.glass-table { width: 100%; border-collapse: collapse; }
+.glass-table th, .glass-table td { padding: 14px 18px; text-align: left; font-size: .88rem; }
+.glass-table th { color: var(--text-dim); font-weight: 500; border-bottom: 1px solid rgba(255,255,255,.08); }
+.glass-table td { border-bottom: 1px solid rgba(255,255,255,.04); }
+.glass-table tr:hover td { background: rgba(255,255,255,.03); }
+.status-badge {
+  padding: 4px 14px; border-radius: 50px; font-size: .78rem; font-weight: 600;
+}
+.status-badge.pending { background: rgba(255,171,0,.15); color: var(--warn); }
+.status-badge.accepted { background: rgba(0,230,118,.15); color: var(--success); }
+.status-badge.rejected { background: rgba(255,101,132,.15); color: var(--accent3); }
+.status-badge.interview { background: rgba(108,99,255,.15); color: var(--accent); }
+
+/* progress bars */
+.progress-bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; margin-top: 8px; }
+.progress-fill { height: 100%; border-radius: 4px; transition: width 1.5s ease; }
+
+/* ============ PRICING ============ */
+.pricing-grid {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(300px,1fr));
+  gap: 28px; max-width: 1000px; margin: 0 auto;
+}
+.pricing-card {
+  padding: 40px 32px; text-align: center; transition: var(--transition); position: relative;
+}
+.pricing-card.featured { border-color: var(--accent); transform: scale(1.04); }
+.pricing-card.featured::before {
+  content: 'MOST POPULAR'; position: absolute; top: -1px; left: 50%; transform: translateX(-50%);
+  padding: 6px 24px; border-radius: 0 0 12px 12px; font-size: .72rem; font-weight: 700; letter-spacing: 1px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
+}
+.pricing-card h3 { font-size: 1.3rem; font-weight: 700; margin-bottom: 8px; }
+.pricing-card .price { font-size: 2.8rem; font-weight: 900; margin: 20px 0; }
+.pricing-card .price span { font-size: 1rem; font-weight: 400; color: var(--text-dim); }
+.pricing-card ul { list-style: none; text-align: left; margin: 24px 0; }
+.pricing-card li { padding: 10px 0; font-size: .9rem; color: var(--text-dim); display: flex; align-items: center; gap: 10px; }
+.pricing-card li i { color: var(--success); font-size: .85rem; }
+.pricing-card li.disabled { opacity: .4; }
+.pricing-card li.disabled i { color: var(--accent3); }
+
+/* ============ NEWSLETTER ============ */
+.newsletter {
+  max-width: 700px; margin: 0 auto; text-align: center; padding: 60px 40px;
+}
+.newsletter h2 { font-size: 2rem; font-weight: 800; margin-bottom: 12px; }
+.newsletter p { color: var(--text-dim); margin-bottom: 28px; }
+.newsletter-form { display: flex; gap: 10px; }
+.newsletter-form input {
+  flex: 1; padding: 14px 20px; border-radius: 50px; border: 1px solid rgba(255,255,255,.15);
+  background: rgba(255,255,255,.06); color: #fff; font-family: inherit; font-size: .95rem; outline: none;
+}
+.newsletter-form input:focus { border-color: var(--accent); }
+
+/* ============ FOOTER ============ */
+.footer {
+  position: relative; z-index: 1; padding: 60px 48px 30px;
+  border-top: 1px solid rgba(255,255,255,.06);
+}
+.footer-grid {
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 40px; max-width: 1100px; margin: 0 auto 40px;
+}
+.footer h4 { font-size: 1rem; font-weight: 700; margin-bottom: 16px; }
+.footer p, .footer a { color: var(--text-dim); font-size: .88rem; text-decoration: none; line-height: 1.8; }
+.footer a:hover { color: #fff; }
+.footer-bottom { text-align: center; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.06); font-size: .82rem; color: var(--text-dim); }
+
+/* ============ MODAL ============ */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(0,0,0,.6); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center;
+  padding: 24px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  width: 100%; max-width: 520px; padding: 40px;
+  position: relative; animation: modalIn .35s ease;
+  max-height: 90vh; overflow-y: auto;
+}
+@keyframes modalIn { from { opacity:0; transform: scale(.92) translateY(20px); } to { opacity:1; transform: scale(1) translateY(0); } }
+.modal-close {
+  position: absolute; top: 16px; right: 16px;
+  background: rgba(255,255,255,.1); border: none; color: #fff;
+  width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
+  font-size: 1.1rem; display: flex; align-items: center; justify-content: center;
+  transition: var(--transition);
+}
+.modal-close:hover { background: rgba(255,255,255,.2); }
+.modal h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; }
+.modal .subtitle { color: var(--text-dim); font-size: .9rem; margin-bottom: 24px; }
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; font-size: .85rem; font-weight: 500; margin-bottom: 6px; color: var(--text-dim); }
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; padding: 12px 16px; border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06);
+  color: #fff; font-family: inherit; font-size: .9rem; outline: none;
+  transition: var(--transition);
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108,99,255,.15); }
+.form-group textarea { resize: vertical; min-height: 90px; }
+.form-group select option { background: #302b63; }
+
+/* ============ TOAST ============ */
+.toast-container { position: fixed; top: 80px; right: 24px; z-index: 10000; display: flex; flex-direction: column; gap: 10px; }
+.toast {
+  padding: 16px 24px; border-radius: 14px;
+  background: rgba(15,12,41,.92); backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 8px 32px rgba(0,0,0,.4);
+  display: flex; align-items: center; gap: 12px;
+  font-size: .9rem; animation: toastIn .4s ease;
+  min-width: 280px;
+}
+.toast.success .toast-icon { color: var(--success); }
+.toast.info .toast-icon { color: var(--accent2); }
+.toast.warn .toast-icon { color: var(--warn); }
+@keyframes toastIn { from { opacity:0; transform: translateX(40px); } to { opacity:1; transform: translateX(0); } }
+
+/* ============ SCROLL ANIMATIONS ============ */
+.reveal { opacity: 0; transform: translateY(40px); transition: all .7s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ============ MOBILE MENU ============ */
+.mobile-toggle { display: none; background: none; border: none; color: #fff; font-size: 1.4rem; cursor: pointer; }
+@media (max-width: 768px) {
+  .navbar { padding: 14px 20px; }
+  .nav-links { display: none; position: absolute; top: 60px; left: 0; width: 100%; flex-direction: column; padding: 20px; gap: 16px; background: rgba(15,12,41,.95); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,.08); }
+  .nav-links.open { display: flex; }
+  .mobile-toggle { display: block; }
+  section { padding: 60px 20px; }
+  .hero h1 { font-size: 2.2rem; }
+  .hero-stats { gap: 24px; }
+  .search-bar { flex-direction: column; }
+  .search-bar select { margin-right: 0; margin-bottom: 8px; width: 100%; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .jobs-grid { grid-template-columns: 1fr; }
+  .newsletter-form { flex-direction: column; }
+}
+
+/* ============ SCROLLBAR ============ */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(108,99,255,.4); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(108,99,255,.6); }
+
+/* Dark mode toggle */
+.theme-toggle {
+  position: relative; width: 52px; height: 28px; border-radius: 14px;
+  background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.15);
+  cursor: pointer; transition: var(--transition);
+}
+.theme-toggle .knob {
+  position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
+  border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2));
+  transition: var(--transition);
+}
+.theme-toggle.active .knob { left: 27px; }
+
+/* notification badge */
+.notif-badge {
+  position: relative;
+}
+.notif-badge::after {
+  content: '3'; position: absolute; top: -4px; right: -4px;
+  width: 18px; height: 18px; border-radius: 50%; font-size: .65rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--accent3); color: #fff;
+}
+
+/* skill match bar */
+.match-bar { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.match-label { font-size: .78rem; color: var(--text-dim); white-space: nowrap; }
+.match-track { flex: 1; height: 6px; background: rgba(255,255,255,.08); border-radius: 3px; overflow: hidden; }
+.match-fill { height: 100%; border-radius: 3px; }
+.match-pct { font-size: .78rem; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- Background Orbs -->
+<div class="bg-orbs"><span></span><span></span><span></span><span></span></div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ============ NAVBAR ============ -->
+<nav class="navbar glass" id="navbar">
+  <div class="nav-logo" onclick="scrollToSection('hero')">⚡ CampusGiGs</div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#categories" class="active" onclick="setActiveNav(this)">Explore</a></li>
+    <li><a href="#jobs" onclick="setActiveNav(this)">Internships</a></li>
+    <li><a href="#companies" onclick="setActiveNav(this)">Companies</a></li>
+    <li><a href="#dashboard" onclick="setActiveNav(this)">Dashboard</a></li>
+    <li><a href="#pricing" onclick="setActiveNav(this)">Pricing</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle effects">
+      <div class="knob"></div>
+    </div>
+    <button class="btn btn-icon btn-outline notif-badge" onclick="showNotifications()" title="Notifications">
+      <i class="fas fa-bell"></i>
+    </button>
+    <button class="btn btn-outline btn-small" onclick="openModal('loginModal')">Log In</button>
+    <button class="btn btn-primary btn-small" onclick="openModal('signupModal')">Sign Up Free</button>
+  </div>
+  <button class="mobile-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')">
+    <i class="fas fa-bars"></i>
+  </button>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="hero">
+  <div class="hero-badge"><span class="dot"></span> 2,400+ new internships this week</div>
+  <h1>Land Your <span class="gradient">Dream Internship</span><br>While Earning Money</h1>
+  <p>Connect with top startups and companies offering paid part-time internships perfect for college students who want real experience and real money.</p>
+
+  <div class="search-bar glass">
+    <i class="fas fa-search" style="color:var(--text-dim); margin-left:16px;"></i>
+    <input type="text" id="searchInput" placeholder="Search roles, skills, or companies..." oninput="liveSearch()">
+    <select id="searchLocation" onchange="liveSearch()">
+      <option value="">All Locations</option>
+      <option value="remote">🌍 Remote</option>
+      <option value="new york">📍 New York</option>
+      <option value="san francisco">📍 San Francisco</option>
+      <option value="bangalore">📍 Bangalore</option>
+      <option value="london">📍 London</option>
+    </select>
+    <button class="btn btn-primary" onclick="performSearch()"><i class="fas fa-arrow-right"></i> Search</button>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num"><span class="count-up" data-target="12500">0</span>+</div><div class="stat-label">Active Internships</div></div>
+    <div class="stat"><div class="stat-num"><span class="count-up" data-target="3200">0</span>+</div><div class="stat-label">Companies</div></div>
+    <div class="stat"><div class="stat-num"><span class="count-up" data-target="45000">0</span>+</div><div class="stat-label">Students Placed</div></div>
+    <div class="stat"><div class="stat-num">\$<span class="count-up" data-target="28">0</span></div><div class="stat-label">Avg. Hourly Pay</div></div>
+  </div>
+</section>
+
+<!-- ============ CATEGORIES ============ -->
+<section id="categories">
+  <div class="section-header reveal">
+    <h2>🔥 Browse by Category</h2>
+    <p>Find internships that match your skills and interests</p>
+  </div>
+  <div class="categories-grid" id="categoriesGrid">
+    <!-- generated by JS -->
+  </div>
+</section>
+
+<!-- ============ JOBS ============ -->
+<section id="jobs">
+  <div class="section-header reveal">
+    <h2>🚀 Latest Internships</h2>
+    <p>Hand-picked opportunities updated daily</p>
+  </div>
+
+  <div class="jobs-controls reveal">
+    <div class="filter-pills">
+      <span class="pill active" onclick="filterJobs('all', this)">All</span>
+      <span class="pill" onclick="filterJobs('remote', this)">Remote</span>
+      <span class="pill" onclick="filterJobs('part-time', this)">Part-Time</span>
+      <span class="pill" onclick="filterJobs('paid', this)">Paid Only</span>
+      <span class="pill" onclick="filterJobs('urgent', this)">Urgent</span>
+    </div>
+    <div class="view-toggle">
+      <button class="btn btn-icon btn-outline btn-small" onclick="setView('grid')" title="Grid view"><i class="fas fa-th-large"></i></button>
+      <button class="btn btn-icon btn-outline btn-small" onclick="setView('list')" title="List view"><i class="fas fa-list"></i></button>
+    </div>
+  </div>
+
+  <div class="jobs-grid" id="jobsGrid">
+    <!-- generated by JS -->
+  </div>
+
+  <div style="text-align:center; margin-top:40px;" class="reveal">
+    <button class="btn btn-outline" onclick="loadMoreJobs()"><i class="fas fa-plus"></i> Load More Internships</button>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section id="howitworks">
+  <div class="section-header reveal">
+    <h2>✨ How It Works</h2>
+    <p>Three simple steps to your dream internship</p>
+  </div>
+  <div class="steps reveal">
+    <div class="step glass">
+      <div class="step-num">1</div>
+      <h3>Create Your Profile</h3>
+      <p>Sign up for free, add your skills, university, and availability. Our AI matches you instantly.</p>
+    </div>
+    <div class="step glass">
+      <div class="step-num">2</div>
+      <h3>Apply in One Click</h3>
+      <p>Browse curated internships and apply with a single click. No cover letters needed!</p>
+    </div>
+    <div class="step glass">
+      <div class="step-num">3</div>
+      <h3>Start Earning</h3>
+      <p>Get hired, start working part-time, and earn while you learn. It's that simple.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COMPANIES ============ -->
+<section id="companies">
+  <div class="section-header reveal">
+    <h2>🏢 Trusted by Top Companies</h2>
+    <p>From startups to Fortune 500 — they all hire here</p>
+  </div>
+  <div class="companies-marquee reveal">
+    <div class="marquee-track" id="marqueeTrack">
+      <!-- generated by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIALS ============ -->
+<section id="testimonials">
+  <div class="section-header reveal">
+    <h2>💬 Student Stories</h2>
+    <p>Hear from students who found their path</p>
+  </div>
+  <div class="testimonials-slider glass reveal" id="testimonialSlider">
+    <!-- generated by JS -->
+  </div>
+  <div class="slider-dots" id="sliderDots"></div>
+</section>
+
+<!-- ============ DASHBOARD ============ -->
+<section id="dashboard">
+  <div class="section-header reveal">
+    <h2>📊 Student Dashboard</h2>
+    <p>Track your applications, interviews, and progress all in one place</p>
+  </div>
+  <div class="dashboard-preview reveal">
+    <div class="dash-tabs">
+      <div class="dash-tab active" onclick="switchDashTab('overview',this)"><i class="fas fa-chart-bar"></i> Overview</div>
+      <div class="dash-tab" onclick="switchDashTab('applications',this)"><i class="fas fa-file-alt"></i> Applications</div>
+      <div class="dash-tab" onclick="switchDashTab('skills',this)"><i class="fas fa-code"></i> Skill Match</div>
+      <div class="dash-tab" onclick="switchDashTab('earnings',this)"><i class="fas fa-wallet"></i> Earnings</div>
+    </div>
+    <div class="dash-content glass" style="padding: 32px;" id="dashContent">
+      <!-- generated by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section id="pricing">
+  <div class="section-header reveal">
+    <h2>💎 Simple Pricing</h2>
+    <p>Free for students. Premium plans for power users.</p>
+  </div>
+  <div class="pricing-grid reveal">
+    <div class="pricing-card glass">
+      <h3>Starter</h3>
+      <p style="color:var(--text-dim); font-size:.9rem;">For students getting started</p>
+      <div class="price">\$0<span>/forever</span></div>
+      <ul>
+        <li><i class="fas fa-check"></i> Browse all internships</li>
+        <li><i class="fas fa-check"></i> 5 applications per month</li>
+        <li><i class="fas fa-check"></i> Basic profile</li>
+        <li><i class="fas fa-check"></i> Email alerts</li>
+        <li class="disabled"><i class="fas fa-times"></i> AI resume review</li>
+        <li class="disabled"><i class="fas fa-times"></i> Priority applications</li>
+      </ul>
+      <button class="btn btn-outline" style="width:100%;" onclick="selectPlan('Starter')">Get Started Free</button>
+    </div>
+    <div class="pricing-card glass featured">
+      <h3>Pro Student</h3>
+      <p style="color:var(--text-dim); font-size:.9rem;">For serious job seekers</p>
+      <div class="price">\$9<span>/month</span></div>
+      <ul>
+        <li><i class="fas fa-check"></i> Unlimited applications</li>
+        <li><i class="fas fa-check"></i> AI resume review</li>
+        <li><i class="fas fa-check"></i> Priority in search results</li>
+        <li><i class="fas fa-check"></i> Direct messaging</li>
+        <li><i class="fas fa-check"></i> Interview prep toolkit</li>
+        <li class="disabled"><i class="fas fa-times"></i> 1-on-1 career coaching</li>
+      </ul>
+      <button class="btn btn-primary" style="width:100%;" onclick="selectPlan('Pro Student')">Upgrade to Pro</button>
+    </div>
+    <div class="pricing-card glass">
+      <h3>Recruiter</h3>
+      <p style="color:var(--text-dim); font-size:.9rem;">For companies & startups</p>
+      <div class="price">\$49<span>/month</span></div>
+      <ul>
+        <li><i class="fas fa-check"></i> Post unlimited internships</li>
+        <li><i class="fas fa-check"></i> AI candidate matching</li>
+        <li><i class="fas fa-check"></i> Analytics dashboard</li>
+        <li><i class="fas fa-check"></i> Branded company page</li>
+        <li><i class="fas fa-check"></i> Applicant tracking</li>
+        <li><i class="fas fa-check"></i> Priority support</li>
+      </ul>
+      <button class="btn btn-outline" style="width:100%;" onclick="selectPlan('Recruiter')">Start Hiring</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NEWSLETTER ============ -->
+<section id="newsletter">
+  <div class="newsletter glass reveal">
+    <h2>📬 Never Miss an Opportunity</h2>
+    <p>Get weekly curated internships delivered to your inbox. Join 30,000+ students.</p>
+    <div class="newsletter-form">
+      <input type="email" id="newsletterEmail" placeholder="Enter your email address">
+      <button class="btn btn-primary" onclick="subscribeNewsletter()">Subscribe</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <h4>⚡ CampusGiGS</h4>
+      <p style="margin-bottom:16px;">Connecting ambitious college students with paid internship opportunities at startups and top companies worldwide.</p>
+      <div style="display:flex; gap:12px;">
+        <button class="btn btn-icon btn-outline btn-small" onclick="toast('Opening Twitter...','info')"><i class="fab fa-twitter"></i></button>
+        <button class="btn btn-icon btn-outline btn-small" onclick="toast('Opening LinkedIn...','info')"><i class="fab fa-linkedin-in"></i></button>
+        <button class="btn btn-icon btn-outline btn-small" onclick="toast('Opening Instagram...','info')"><i class="fab fa-instagram"></i></button>
+        <button class="btn btn-icon btn-outline btn-small" onclick="toast('Opening GitHub...','info')"><i class="fab fa-github"></i></button>
+      </div>
+    </div>
+    <div>
+      <h4>For Students</h4>
+      <a href="#" onclick="toast('Browse Internships page','info'); return false;">Browse Internships</a><br>
+      <a href="#" onclick="toast('Career Resources page','info'); return false;">Career Resources</a><br>
+      <a href="#" onclick="toast('Resume Builder page','info'); return false;">Resume Builder</a><br>
+      <a href="#" onclick="toast('Interview Prep page','info'); return false;">Interview Prep</a><br>
+      <a href="#" onclick="toast('Salary Guide page','info'); return false;">Salary Guide</a>
+    </div>
+    <div>
+      <h4>For Employers</h4>
+      <a href="#" onclick="toast('Post Internship page','info'); return false;">Post Internship</a><br>
+      <a href="#" onclick="toast('Talent Search page','info'); return false;">Talent Search</a><br>
+      <a href="#" onclick="toast('Pricing Plans page','info'); return false;">Pricing Plans</a><br>
+      <a href="#" onclick="toast('Employer Branding page','info'); return false;">Employer Branding</a><br>
+      <a href="#" onclick="toast('Success Stories page','info'); return false;">Success Stories</a>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <a href="#" onclick="toast('About Us page','info'); return false;">About Us</a><br>
+      <a href="#" onclick="toast('Blog page','info'); return false;">Blog</a><br>
+      <a href="#" onclick="toast('Contact page','info'); return false;">Contact</a><br>
+      <a href="#" onclick="toast('Privacy Policy page','info'); return false;">Privacy Policy</a><br>
+      <a href="#" onclick="toast('Terms of Service page','info'); return false;">Terms of Service</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 CampusGiGS. Made with ❤️ for college students everywhere.</p>
+  </div>
+</footer>
+
+<!-- ============ MODALS ============ -->
+<!-- Login Modal -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal glass">
+    <button class="modal-close" onclick="closeModal('loginModal')"><i class="fas fa-times"></i></button>
+    <h2>Welcome Back 👋</h2>
+    <p class="subtitle">Log in to your CampusGiGS account</p>
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" placeholder="you@university.edu" id="loginEmail">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" placeholder="••••••••" id="loginPassword">
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <label style="font-size:.85rem;color:var(--text-dim);cursor:pointer;"><input type="checkbox" style="margin-right:6px;"> Remember me</label>
+      <a href="#" style="font-size:.85rem;color:var(--accent);" onclick="toast('Password reset link sent!','success'); return false;">Forgot password?</a>
+    </div>
+    <button class="btn btn-primary" style="width:100%;margin-bottom:16px;" onclick="handleLogin()">Log In</button>
+    <div style="text-align:center; position:relative; margin:20px 0;">
+      <span style="background:rgba(15,12,41,.8);padding:0 16px;font-size:.85rem;color:var(--text-dim);position:relative;z-index:1;">or continue with</span>
+      <div style="position:absolute;top:50%;left:0;right:0;height:1px;background:rgba(255,255,255,.08);"></div>
+    </div>
+    <div style="display:flex;gap:12px;">
+      <button class="btn btn-outline" style="flex:1;" onclick="socialLogin('Google')"><i class="fab fa-google"></i> Google</button>
+      <button class="btn btn-outline" style="flex:1;" onclick="socialLogin('GitHub')"><i class="fab fa-github"></i> GitHub</button>
+    </div>
+  </div>
+</div>
+
+<!-- Signup Modal -->
+<div class="modal-overlay" id="signupModal">
+  <div class="modal glass">
+    <button class="modal-close" onclick="closeModal('signupModal')"><i class="fas fa-times"></i></button>
+    <h2>Join CampusGiGS 🚀</h2>
+    <p class="subtitle">Create your free account in 30 seconds</p>
+    <div style="display:flex;gap:10px;margin-bottom:20px;">
+      <button class="btn btn-outline btn-small signup-type active" onclick="switchSignupType('student', this)" style="flex:1;">🎓 Student</button>
+      <button class="btn btn-outline btn-small signup-type" onclick="switchSignupType('company', this)" style="flex:1;">🏢 Company</button>
+    </div>
+    <div id="signupStudentFields">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" placeholder="Alex Johnson" id="signupName">
+      </div>
+      <div class="form-group">
+        <label>University Email</label>
+        <input type="email" placeholder="alex@stanford.edu" id="signupEmail">
+      </div>
+      <div class="form-group">
+        <label>University</label>
+        <select id="signupUni">
+          <option value="">Select your university</option>
+          <option>Stanford University</option>
+          <option>MIT</option>
+          <option>IIT Delhi</option>
+          <option>UC Berkeley</option>
+          <option>Harvard University</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" placeholder="Minimum 8 characters" id="signupPassword">
+      </div>
+    </div>
+    <div id="signupCompanyFields" style="display:none;">
+      <div class="form-group">
+        <label>Company Name</label>
+        <input type="text" placeholder="Acme Inc.">
+      </div>
+      <div class="form-group">
+        <label>Work Email</label>
+        <input type="email" placeholder="hr@acme.com">
+      </div>
+      <div class="form-group">
+        <label>Company Size</label>
+        <select>
+          <option value="">Select size</option>
+          <option>1-10 (Startup)</option>
+          <option>11-50</option>
+          <option>51-200</option>
+          <option>201-1000</option>
+          <option>1000+</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" placeholder="Minimum 8 characters">
+      </div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;" onclick="handleSignup()">Create Account</button>
+  </div>
+</div>
+
+<!-- Apply Modal -->
+<div class="modal-overlay" id="applyModal">
+  <div class="modal glass">
+    <button class="modal-close" onclick="closeModal('applyModal')"><i class="fas fa-times"></i></button>
+    <h2>Apply Now 📝</h2>
+    <p class="subtitle" id="applyJobTitle">Frontend Developer Intern at TechStartup</p>
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" placeholder="Your full name">
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" placeholder="you@university.edu">
+    </div>
+    <div class="form-group">
+      <label>Resume / Portfolio Link</label>
+      <input type="url" placeholder="https://your-portfolio.com">
+    </div>
+    <div class="form-group">
+      <label>Available Hours per Week</label>
+      <select>
+        <option>10-15 hours</option>
+        <option>15-20 hours</option>
+        <option>20-25 hours</option>
+        <option>25-30 hours</option>
+        <option>Flexible</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Why are you a great fit? (optional)</label>
+      <textarea placeholder="Tell us briefly..."></textarea>
+    </div>
+    <button class="btn btn-primary" style="width:100%;" onclick="submitApplication()">
+      <i class="fas fa-paper-plane"></i> Submit Application
+    </button>
+  </div>
+</div>
+
+<!-- ============ JAVASCRIPT ============ -->
+<script>
+// ============ DATA ============
+const categories = [
+  { icon: '💻', name: 'Software Dev', count: 3420 },
+  { icon: '🎨', name: 'Design & UI/UX', count: 1850 },
+  { icon: '📊', name: 'Data Science', count: 2100 },
+  { icon: '📱', name: 'Mobile Apps', count: 1340 },
+  { icon: '📣', name: 'Marketing', count: 2680 },
+  { icon: '✍️', name: 'Content Writing', count: 1920 },
+  { icon: '💰', name: 'Finance', count: 980 },
+  { icon: '🤖', name: 'AI / ML', count: 1650 },
+  { icon: '☁️', name: 'Cloud / DevOps', count: 870 },
+  { icon: '🔒', name: 'Cybersecurity', count: 640 },
+  { icon: '📦', name: 'Product Mgmt', count: 1120 },
+  { icon: '🎯', name: 'Sales / BD', count: 1450 },
+];
+
+const allJobs = [
+  { id:1, title:'Frontend Developer Intern', company:'NexaTech', logo:'N', logoColor:'#6c63ff', location:'Remote', type:'Part-Time', salary:'$22/hr', tags:['React','JavaScript','remote'], posted:'2d ago', match:92, category:'software', urgent:false, paid:true },
+  { id:2, title:'UI/UX Design Intern', company:'PixelCraft Studio', logo:'P', logoColor:'#ff6584', location:'San Francisco', type:'Part-Time', salary:'$25/hr', tags:['Figma','UI Design'], posted:'1d ago', match:88, category:'design', urgent:true, paid:true },
+  { id:3, title:'Data Analyst Intern', company:'DataFlow Inc.', logo:'D', logoColor:'#00d2ff', location:'New York', type:'Part-Time', salary:'$28/hr', tags:['Python','SQL','remote'], posted:'3d ago', match:85, category:'data', urgent:false, paid:true },
+  { id:4, title:'Social Media Intern', company:'BuzzHive', logo:'B', logoColor:'#ffab00', location:'Remote', type:'Part-Time', salary:'$18/hr', tags:['Instagram','TikTok','remote'], posted:'5h ago', match:78, category:'marketing', urgent:false, paid:true },
+  { id:5, title:'Mobile App Developer', company:'AppForge', logo:'A', logoColor:'#00e676', location:'Bangalore', type:'Part-Time', salary:'$20/hr', tags:['Flutter','Dart','remote'], posted:'1d ago', match:90, category:'mobile', urgent:false, paid:true },
+  { id:6, title:'Content Writing Intern', company:'WordSmith Co.', logo:'W', logoColor:'#e040fb', location:'Remote', type:'Part-Time', salary:'$15/hr', tags:['SEO','Blogging','remote'], posted:'4d ago', match:72, category:'content', urgent:false, paid:true },
+  { id:7, title:'Machine Learning Intern', company:'DeepMind Labs', logo:'DM', logoColor:'#6c63ff', location:'London', type:'Part-Time', salary:'$35/hr', tags:['Python','TensorFlow'], posted:'6h ago', match:95, category:'ai', urgent:true, paid:true },
+  { id:8, title:'DevOps Engineering Intern', company:'CloudScale', logo:'CS', logoColor:'#00d2ff', location:'Remote', type:'Part-Time', salary:'$30/hr', tags:['AWS','Docker','remote'], posted:'2d ago', match:82, category:'devops', urgent:false, paid:true },
+  { id:9, title:'Product Management Intern', company:'LaunchPad', logo:'L', logoColor:'#ff6584', location:'New York', type:'Part-Time', salary:'$24/hr', tags:['Agile','JIRA'], posted:'3d ago', match:80, category:'product', urgent:false, paid:true },
+];
+
+const moreJobs = [
+  { id:10, title:'Cybersecurity Analyst Intern', company:'ShieldTech', logo:'S', logoColor:'#ff5722', location:'Remote', type:'Part-Time', salary:'$32/hr', tags:['Security','Linux','remote'], posted:'1d ago', match:87, category:'security', urgent:true, paid:true },
+  { id:11, title:'Graphic Design Intern', company:'Artistry Co.', logo:'AC', logoColor:'#e040fb', location:'San Francisco', type:'Part-Time', salary:'$20/hr', tags:['Photoshop','Illustrator'], posted:'2d ago', match:75, category:'design', urgent:false, paid:true },
+  { id:12, title:'Backend Developer Intern', company:'ServerStack', logo:'SS', logoColor:'#00e676', location:'Bangalore', type:'Part-Time', salary:'$26/hr', tags:['Node.js','MongoDB','remote'], posted:'8h ago', match:91, category:'software', urgent:false, paid:true },
+];
+
+const companies = [
+  { name: 'Google', icon: '🔍', roles: '340 roles' },
+  { name: 'Stripe', icon: '💳', roles: '120 roles' },
+  { name: 'Notion', icon: '📝', roles: '85 roles' },
+  { name: 'Figma', icon: '🎨', roles: '92 roles' },
+  { name: 'Spotify', icon: '🎵', roles: '156 roles' },
+  { name: 'Airbnb', icon: '🏠', roles: '210 roles' },
+  { name: 'Slack', icon: '💬', roles: '78 roles' },
+  { name: 'Shopify', icon: '🛒', roles: '134 roles' },
+  { name: 'Vercel', icon: '▲', roles: '65 roles' },
+  { name: 'Discord', icon: '🎮', roles: '98 roles' },
+  { name: 'Netflix', icon: '🎬', roles: '180 roles' },
+  { name: 'Canva', icon: '🖌️', roles: '72 roles' },
+];
+
+const testimonials = [
+  { avatar:'👨‍💻', name:'Rahul Sharma', role:'CS Student, IIT Delhi → Intern at Google', quote:'"CampusGiGS helped me land a paid internship at Google while I was still in my 3rd year. The AI matching was spot on — I got interview calls within a week!"' },
+  { avatar:'👩‍🎨', name:'Emily Chen', role:'Design Student, RISD → Intern at Figma', quote:'"As an international student needing income, CampusGiGS was a lifesaver. I found a remote UI/UX internship that paid well and fit my class schedule perfectly."' },
+  { avatar:'👨‍🔬', name:'Marcus Johnson', role:'Data Science, MIT → Intern at Stripe', quote:'"The skill-matching feature is incredible. It connected me with a Stripe internship I never would have found on my own. Now I\'m working 20hrs/week and earning great money."' },
+  { avatar:'👩‍💼', name:'Sofia Rodriguez', role:'Business, Stanford → Intern at Notion', quote:'"I was skeptical at first, but CampusGiGS\'s one-click apply made everything so easy. Applied to 15 internships in one evening and got 4 interviews!"' },
+];
+
+const dashboardData = {
+  applications: [
+    { company:'NexaTech', role:'Frontend Dev Intern', date:'Oct 28', status:'interview' },
+    { company:'PixelCraft', role:'UI/UX Design Intern', date:'Oct 26', status:'accepted' },
+    { company:'DataFlow', role:'Data Analyst Intern', date:'Oct 24', status:'pending' },
+    { company:'BuzzHive', role:'Social Media Intern', date:'Oct 22', status:'rejected' },
+    { company:'DeepMind Labs', role:'ML Intern', date:'Oct 20', status:'interview' },
+  ],
+  skills: [
+    { name:'JavaScript', level:88, color:'#f7df1e' },
+    { name:'React', level:82, color:'#61dafb' },
+    { name:'Python', level:75, color:'#3776ab' },
+    { name:'Figma', level:70, color:'#a259ff' },
+    { name:'SQL', level:65, color:'#00d2ff' },
+    { name:'Git', level:90, color:'#f05032' },
+  ],
+};
+
+// ============ RENDER FUNCTIONS ============
+
+function renderCategories() {
+  const grid = document.getElementById('categoriesGrid');
+  grid.innerHTML = categories.map((c, i) => `
+    <div class="category-card glass reveal" onclick="selectCategory(this, '${c.name}')" style="animation-delay:${i * .05}s">
+      <div class="icon">${c.icon}</div>
+      <h3>${c.name}</h3>
+      <div class="count">${c.count.toLocaleString()} openings</div>
+    </div>
+  `).join('');
+}
+
+function renderJobs(jobs) {
+  const grid = document.getElementById('jobsGrid');
+  grid.innerHTML = jobs.map(j => `
+    <div class="job-card glass" data-tags='${JSON.stringify(j.tags)}' data-category="${j.category}" data-type="${j.type}" data-paid="${j.paid}" data-urgent="${j.urgent}" onclick="openApply('${j.title}', '${j.company}')">
+      <div class="job-card-header">
+        <div class="job-card-logo" style="background:${j.logoColor}22; color:${j.logoColor};">${j.logo}</div>
+        <button class="job-card-bookmark" onclick="event.stopPropagation(); toggleBookmark(this)" title="Save">
+          <i class="far fa-bookmark"></i>
+        </button>
+      </div>
+      <h3>${j.title}</h3>
+      <div class="company">${j.company}</div>
+      <div class="meta">
+        <span><i class="fas fa-map-marker-alt"></i> ${j.location}</span>
+        <span><i class="fas fa-clock"></i> ${j.type}</span>
+        <span><i class="fas fa-calendar"></i> ${j.posted}</span>
+      </div>
+      <div class="tags">
+        ${j.tags.map(t => `<span class="tag ${t === 'remote' ? 'remote' : ''}">${t}</span>`).join('')}
+        ${j.urgent ? '<span class="tag urgent">🔥 Urgent</span>' : ''}
+      </div>
+      <div class="match-bar">
+        <span class="match-label">Skill Match</span>
+        <div class="match-track"><div class="match-fill" style="width:${j.match}%; background: linear-gradient(90deg, var(--accent), var(--accent2));"></div></div>
+        <span class="match-pct" style="color: ${j.match >= 85 ? 'var(--success)' : j.match >= 70 ? 'var(--warn)' : 'var(--accent3)'};">${j.match}%</span>
+      </div>
+      <div class="job-card-footer" style="margin-top:14px;">
+        <div class="salary">${j.salary}</div>
+        <button class="btn btn-primary btn-small" onclick="event.stopPropagation(); openApply('${j.title}', '${j.company}')">Apply Now</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderCompanies() {
+  const track = document.getElementById('marqueeTrack');
+  const items = [...companies, ...companies]; // duplicate for seamless loop
+  track.innerHTML = items.map(c => `
+    <div class="company-logo-card glass" onclick="toast('${c.name} — ${c.roles}', 'info')">
+      <div class="clogo">${c.icon}</div>
+      <h4>${c.name}</h4>
+      <p>${c.roles}</p>
+    </div>
+  `).join('');
+}
+
+function renderTestimonials() {
+  const slider = document.getElementById('testimonialSlider');
+  const dots = document.getElementById('sliderDots');
+  slider.innerHTML = testimonials.map((t, i) => `
+    <div class="testimonial ${i === 0 ? 'active' : ''}">
+      <div class="avatar">${t.avatar}</div>
+      <div class="quote">${t.quote}</div>
+      <div class="name">${t.name}</div>
+      <div class="role">${t.role}</div>
+    </div>
+  `).join('');
+  dots.innerHTML = testimonials.map((_, i) => `
+    <button class="slider-dot ${i === 0 ? 'active' : ''}" onclick="goToSlide(${i})"></button>
+  `).join('');
+}
+
+function renderDashboard(tab) {
+  const content = document.getElementById('dashContent');
+  if (tab === 'overview') {
+    content.innerHTML = `
+      <div class="mini-stats">
+        <div class="mini-stat"><div class="label">Applications Sent</div><div class="value">24</div><div class="change up">↑ 8 this week</div></div>
+        <div class="mini-stat"><div class="label">Interviews Scheduled</div><div class="value">5</div><div class="change up">↑ 2 new</div></div>
+        <div class="mini-stat"><div class="label">Profile Views</div><div class="value">182</div><div class="change up">↑ 34% vs last week</div></div>
+        <div class="mini-stat"><div class="label">Saved Jobs</div><div class="value">12</div><div class="change down">3 expiring soon</div></div>
+      </div>
+      <h3 style="margin-bottom:16px; font-size:1.05rem;">Recent Activity</h3>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:14px; padding:14px; background:rgba(255,255,255,.04); border-radius:12px;">
+          <div style="width:40px;height:40px;border-radius:10px;background:rgba(0,230,118,.15);display:flex;align-items:center;justify-content:center;color:var(--success);"><i class="fas fa-check"></i></div>
+          <div><strong>PixelCraft Studio</strong> accepted your application! <span style="color:var(--text-dim); font-size:.82rem; margin-left:8px;">2 hours ago</span></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:14px; padding:14px; background:rgba(255,255,255,.04); border-radius:12px;">
+          <div style="width:40px;height:40px;border-radius:10px;background:rgba(108,99,255,.15);display:flex;align-items:center;justify-content:center;color:var(--accent);"><i class="fas fa-video"></i></div>
+          <div>Interview with <strong>NexaTech</strong> scheduled for Nov 3 <span style="color:var(--text-dim); font-size:.82rem; margin-left:8px;">5 hours ago</span></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:14px; padding:14px; background:rgba(255,255,255,.04); border-radius:12px;">
+          <div style="width:40px;height:40px;border-radius:10px;background:rgba(0,210,255,.15);display:flex;align-items:center;justify-content:center;color:var(--accent2);"><i class="fas fa-eye"></i></div>
+          <div><strong>DeepMind Labs</strong> viewed your profile <span style="color:var(--text-dim); font-size:.82rem; margin-left:8px;">1 day ago</span></div>
+        </div>
+      </div>
+    `;
+  } else if (tab === 'applications') {
+    content.innerHTML = `
+      <table class="glass-table">
+        <thead><tr><th>Company</th><th>Role</th><th>Applied</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          ${dashboardData.applications.map(a => `
+            <tr>
+              <td><strong>${a.company}</strong></td>
+              <td>${a.role}</td>
+              <td style="color:var(--text-dim);">${a.date}</td>
+              <td><span class="status-badge ${a.status}">${a.status.charAt(0).toUpperCase() + a.status.slice(1)}</span></td>
+              <td><button class="btn btn-ghost btn-small" onclick="toast('Opening ${a.company} details...','info')">View</button></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  } else if (tab === 'skills') {
+    content.innerHTML = `
+      <h3 style="margin-bottom:8px; font-size:1.05rem;">Your Skill Profile</h3>
+      <p style="color:var(--text-dim); font-size:.88rem; margin-bottom:24px;">Based on your profile and completed assessments</p>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit,minmax(280px,1fr)); gap:16px;">
+        ${dashboardData.skills.map(s => `
+          <div style="padding:16px; background:rgba(255,255,255,.04); border-radius:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-weight:600;">${s.name}</span>
+              <span style="font-weight:700; color:${s.color};">${s.level}%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:0%; background:${s.color};" data-width="${s.level}%"></div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div style="margin-top:24px; text-align:center;">
+        <button class="btn btn-outline btn-small" onclick="toast('Opening Skill Assessment...','info')"><i class="fas fa-plus"></i> Take Skill Assessment</button>
+      </div>
+    `;
+    // Animate progress bars
+    setTimeout(() => {
+      document.querySelectorAll('.progress-fill[data-width]').forEach(bar => {
+        bar.style.width = bar.dataset.width;
+      });
+    }, 100);
+  } else if (tab === 'earnings') {
+    content.innerHTML = `
+      <div class="mini-stats">
+        <div class="mini-stat"><div class="label">This Month</div><div class="value" style="color:var(--success);">$1,240</div><div class="change up">↑ 18% vs last month</div></div>
+        <div class="mini-stat"><div class="label">Total Earned</div><div class="value" style="color:var(--accent2);">$4,680</div><div class="change up">Since Aug 2026</div></div>
+        <div class="mini-stat"><div class="label">Hours This Week</div><div class="value">18</div><div class="change up">On track</div></div>
+        <div class="mini-stat"><div class="label">Hourly Rate</div><div class="value" style="color:var(--warn);">$25</div><div class="change up">↑ $3 raise</div></div>
+      </div>
+      <h3 style="margin-bottom:16px; font-size:1.05rem;">💸 Earnings Breakdown</h3>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:14px; background:rgba(255,255,255,.04); border-radius:12px;">
+          <div><strong>PixelCraft Studio</strong><span style="color:var(--text-dim); font-size:.82rem; margin-left:8px;">UI/UX Design</span></div>
+          <span style="color:var(--success); font-weight:700;">$780</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:14px; background:rgba(255,255,255,.04); border-radius:12px;">
+          <div><strong>NexaTech</strong><span style="color:var(--text-dim); font-size:.82rem; margin-left:8px;">Frontend Dev</span></div>
+          <span style="color:var(--success); font-weight:700;">$460</span>
+        </div>
+      </div>
+      <div style="margin-top:24px; text-align:center;">
+        <button class="btn btn-primary btn-small" onclick="toast('Downloading earnings report...','success')"><i class="fas fa-download"></i> Export Report</button>
+      </div>
+    `;
+  }
+}
+
+// ============ INTERACTIONS ============
+
+// Navbar scroll effect
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// Count-up animation
+function animateCountUp() {
+  document.querySelectorAll('.count-up').forEach(el => {
+    const target = +el.dataset.target;
+    const increment = target / 80;
+    let current = 0;
+    const timer = setInterval(() => {
+      current += increment;
+      if (current >= target) { el.textContent = target.toLocaleString(); clearInterval(timer); }
+      else { el.textContent = Math.floor(current).toLocaleString(); }
+    }, 20);
+  });
+}
+
+// Reveal on scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.1 });
+
+function initReveal() {
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+}
+
+// Ripple effect on buttons
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.btn');
+  if (!btn) return;
+  const ripple = document.createElement('span');
+  ripple.classList.add('ripple');
+  const rect = btn.getBoundingClientRect();
+  ripple.style.width = ripple.style.height = Math.max(rect.width, rect.height) + 'px';
+  ripple.style.left = (e.clientX - rect.left - Math.max(rect.width, rect.height)/2) + 'px';
+  ripple.style.top = (e.clientY - rect.top - Math.max(rect.width, rect.height)/2) + 'px';
+  btn.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 600);
+});
+
+// Modal
+function openModal(id) { document.getElementById(id).classList.add('open'); document.body.style.overflow = 'hidden'; }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); document.body.style.overflow = ''; }
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(overlay.id); });
+});
+
+// Toast notifications
+function toast(message, type='info') {
+  const container = document.getElementById('toastContainer');
+  const icons = { success:'fas fa-check-circle', info:'fas fa-info-circle', warn:'fas fa-exclamation-triangle' };
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<i class="${icons[type]} toast-icon"></i><span>${message}</span>`;
+  container.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(40px)'; setTimeout(() => t.remove(), 400); }, 3500);
+}
+
+// Navbar
+function setActiveNav(el) {
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('navLinks').classList.remove('open');
+}
+function scrollToSection(id) { document.getElementById(id).scrollIntoView({ behavior:'smooth' }); }
+
+// Category selection
+function selectCategory(el, name) {
+  document.querySelectorAll('.category-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  toast(`Showing ${name} internships`, 'info');
+}
+
+// Job filtering
+function filterJobs(filter, pillEl) {
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  pillEl.classList.add('active');
+  const cards = document.querySelectorAll('.job-card');
+  cards.forEach(card => {
+    const tags = JSON.parse(card.dataset.tags || '[]');
+    const isRemote = tags.includes('remote');
+    const isPartTime = card.dataset.type === 'Part-Time';
+    const isPaid = card.dataset.paid === 'true';
+    const isUrgent = card.dataset.urgent === 'true';
+    let show = true;
+    if (filter === 'remote') show = isRemote;
+    else if (filter === 'part-time') show = isPartTime;
+    else if (filter === 'paid') show = isPaid;
+    else if (filter === 'urgent') show = isUrgent;
+    card.style.display = show ? '' : 'none';
+  });
+  toast(`Filter: ${filter === 'all' ? 'Showing all' : filter}`, 'info');
+}
+
+// View toggle
+function setView(view) {
+  const grid = document.getElementById('jobsGrid');
+  grid.classList.toggle('list-view', view === 'list');
+}
+
+// Bookmark
+function toggleBookmark(btn) {
+  btn.classList.toggle('saved');
+  const icon = btn.querySelector('i');
+  if (btn.classList.contains('saved')) {
+    icon.classList.replace('far', 'fas');
+    toast('Job saved to bookmarks!', 'success');
+  } else {
+    icon.classList.replace('fas', 'far');
+    toast('Removed from bookmarks', 'info');
+  }
+}
+
+// Load more jobs
+let moreLoaded = false;
+function loadMoreJobs() {
+  if (moreLoaded) { toast('All internships loaded!', 'info'); return; }
+  moreLoaded = true;
+  const grid = document.getElementById('jobsGrid');
+  moreJobs.forEach(j => {
+    const div = document.createElement('div');
+    div.className = 'job-card glass';
+    div.dataset.tags = JSON.stringify(j.tags);
+    div.dataset.category = j.category;
+    div.dataset.type = j.type;
+    div.dataset.paid = j.paid;
+    div.dataset.urgent = j.urgent;
+    div.onclick = () => openApply(j.title, j.company);
+    div.innerHTML = `
+      <div class="job-card-header">
+        <div class="job-card-logo" style="background:${j.logoColor}22; color:${j.logoColor};">${j.logo}</div>
+        <button class="job-card-bookmark" onclick="event.stopPropagation(); toggleBookmark(this)" title="Save"><i class="far fa-bookmark"></i></button>
+      </div>
+      <h3>${j.title}</h3>
+      <div class="company">${j.company}</div>
+      <div class="meta">
+        <span><i class="fas fa-map-marker-alt"></i> ${j.location}</span>
+        <span><i class="fas fa-clock"></i> ${j.type}</span>
+        <span><i class="fas fa-calendar"></i> ${j.posted}</span>
+      </div>
+      <div class="tags">
+        ${j.tags.map(t => `<span class="tag ${t === 'remote' ? 'remote' : ''}">${t}</span>`).join('')}
+        ${j.urgent ? '<span class="tag urgent">🔥 Urgent</span>' : ''}
+      </div>
+      <div class="match-bar">
+        <span class="match-label">Skill Match</span>
+        <div class="match-track"><div class="match-fill" style="width:${j.match}%; background: linear-gradient(90deg, var(--accent), var(--accent2));"></div></div>
+        <span class="match-pct" style="color: ${j.match >= 85 ? 'var(--success)' : j.match >= 70 ? 'var(--warn)' : 'var(--accent3)'};">${j.match}%</span>
+      </div>
+      <div class="job-card-footer" style="margin-top:14px;">
+        <div class="salary">${j.salary}</div>
+        <button class="btn btn-primary btn-small" onclick="event.stopPropagation(); openApply('${j.title}', '${j.company}')">Apply Now</button>
+      </div>
+    `;
+    div.style.animation = 'fadeUp .5s ease both';
+    grid.appendChild(div);
+  });
+  toast('Loaded 3 more internships!', 'success');
+}
+
+// Search
+function liveSearch() {
+  const query = document.getElementById('searchInput').value.toLowerCase();
+  const loc = document.getElementById('searchLocation').value.toLowerCase();
+  document.querySelectorAll('.job-card').forEach(card => {
+    const text = card.textContent.toLowerCase();
+    const matchQuery = !query || text.includes(query);
+    const matchLoc = !loc || text.includes(loc);
+    card.style.display = (matchQuery && matchLoc) ? '' : 'none';
+  });
+}
+function performSearch() {
+  const q = document.getElementById('searchInput').value || 'all';
+  toast(`Searching for "${q}"...`, 'info');
+  liveSearch();
+  document.getElementById('jobs').scrollIntoView({ behavior:'smooth' });
+}
+
+// Testimonial slider
+let currentSlide = 0;
+function goToSlide(i) {
+  currentSlide = i;
+  document.querySelectorAll('.testimonial').forEach((t, idx) => t.classList.toggle('active', idx === i));
+  document.querySelectorAll('.slider-dot').forEach((d, idx) => d.classList.toggle('active', idx === i));
+}
+setInterval(() => { goToSlide((currentSlide + 1) % testimonials.length); }, 5000);
+
+// Dashboard tabs
+function switchDashTab(tab, el) {
+  document.querySelectorAll('.dash-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderDashboard(tab);
+}
+
+// Theme toggle (animation toggle)
+let themeActive = false;
+function toggleTheme() {
+  themeActive = !themeActive;
+  document.getElementById('themeToggle').classList.toggle('active');
+  document.querySelector('.bg-orbs').style.display = themeActive ? 'none' : '';
+  toast(themeActive ? 'Minimal mode ON' : 'Full effects ON', 'info');
+}
+
+// Signup type toggle
+function switchSignupType(type, el) {
+  document.querySelectorAll('.signup-type').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  el.style.background = 'var(--accent)'; el.style.borderColor = 'var(--accent)'; el.style.color = '#fff';
+  document.querySelectorAll('.signup-type').forEach(b => {
+    if (b !== el) { b.style.background = ''; b.style.borderColor = ''; b.style.color = ''; }
+  });
+  document.getElementById('signupStudentFields').style.display = type === 'student' ? 'block' : 'none';
+  document.getElementById('signupCompanyFields').style.display = type === 'company' ? 'block' : 'none';
+}
+
+// Apply modal
+function openApply(title, company) {
+  document.getElementById('applyJobTitle').textContent = `${title} at ${company}`;
+  openModal('applyModal');
+}
+
+// Form handlers
+function handleLogin() {
+  const email = document.getElementById('loginEmail').value;
+  if (!email) { toast('Please enter your email', 'warn'); return; }
+  closeModal('loginModal');
+  toast('Welcome back! Logged in successfully 🎉', 'success');
+}
+
+function handleSignup() {
+  const name = document.getElementById('signupName').value;
+  const email = document.getElementById('signupEmail').value;
+  if (!name || !email) { toast('Please fill in all fields', 'warn'); return; }
+  closeModal('signupModal');
+  toast(`Welcome to CampusGiGS, ${name}! 🚀`, 'success');
+}
+
+function socialLogin(provider) {
+  closeModal('loginModal');
+  toast(`Logging in with ${provider}...`, 'info');
+  setTimeout(() => toast('Logged in successfully! 🎉', 'success'), 1500);
+}
+
+function submitApplication() {
+  closeModal('applyModal');
+  toast('Application submitted successfully! 🎉', 'success');
+  setTimeout(() => toast('You\'ll hear back within 3-5 business days', 'info'), 2000);
+}
+
+function subscribeNewsletter() {
+  const email = document.getElementById('newsletterEmail').value;
+  if (!email || !email.includes('@')) { toast('Please enter a valid email', 'warn'); return; }
+  document.getElementById('newsletterEmail').value = '';
+  toast('Subscribed! Check your inbox for confirmation 📧', 'success');
+}
+
+function selectPlan(plan) {
+  if (plan === 'Starter') toast('You\'re on the Starter plan — it\'s free forever!', 'success');
+  else toast(`Selected ${plan} plan — redirecting to checkout...`, 'info');
+}
+
+function showNotifications() {
+  toast('📩 PixelCraft accepted your application!', 'success');
+  setTimeout(() => toast('📅 Interview with NexaTech on Nov 3', 'info'), 800);
+  setTimeout(() => toast('👀 3 companies viewed your profile', 'info'), 1600);
+}
+
+// ============ INIT ============
+document.addEventListener('DOMContentLoaded', () => {
+  renderCategories();
+  renderJobs(allJobs);
+  renderCompanies();
+  renderTestimonials();
+  renderDashboard('overview');
+  animateCountUp();
+  setTimeout(initReveal, 100);
+});
+</script>
+</body>
+</html>
